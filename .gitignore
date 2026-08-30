@@ -1,0 +1,19 @@
+# Gitignore for mimic-docs
+
+# Internal planning — NOT for public repo
+_internal/
+
+# Build artifacts
+Mimic-Docs/book/
+public/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
