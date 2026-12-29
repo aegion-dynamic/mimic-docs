@@ -1,50 +1,33 @@
 # MIMIC Governance
 
-This document outlines the governance model for the MIMIC project, stewarded by Aegion Dynamic.
+This document describes how the MIMIC project is governed under Aegion Dynamic Solutions LLP.
 
 ## Project Roles
 
-### 1. Maintainers
-Maintainers are the primary stewards of the project. They have commit access to the repositories and are responsible for guiding the project's direction, reviewing PRs, and fostering the community.
+### Maintainers
+Maintainers hold write access across the MIMIC repositories, review and merge pull requests, triage issues, and coordinate releases.
 
-**Current Maintainers:**
-- [@Karthik-Sarvan](https://github.com/Karthik-Sarvan) (Aegion Dynamic)
+**Current Maintainer:**
+- [@Karthik-Sarvan](https://github.com/Karthik-Sarvan) — Aegion Dynamic Solutions LLP
 
 **Becoming a Maintainer:**
-Maintainer status is granted to active contributors who have demonstrated a sustained commitment to the project, typically marked by:
-- 5+ merged PRs over at least 3 months.
-- At least one accepted RFC.
-- A track record of helping other users in discussions or issues.
-- Vouched for by an existing maintainer.
+Sustained contribution across code, tests, docs, or community support (typically 5+ merged PRs over at least 3 months, plus a track record of constructive reviews and issue triage), nominated and approved by an existing maintainer.
 
-### 2. Reviewers
-Reviewers are trusted contributors who have deep knowledge in specific areas (e.g., firmware, hardware, documentation) and are empowered to approve Pull Requests, though they may not have final merge rights.
+### Reviewers
+Trusted contributors invited by maintainers after consistent domain contributions (typically 3+ merged PRs in a repository) to help review pull requests.
 
-**Becoming a Reviewer:**
-Contributors with 3+ merged PRs in a specific domain can be invited by maintainers to become reviewers.
-
-### 3. Contributors
-Anyone who submits a patch, bug report, or documentation update. All contributors are credited by name.
+### Contributors
+Anyone who submits a merged PR, reproducible bug report, hardware test result, or documentation improvement.
 
 ## Decision Making
 
-### Day-to-Day Operations
-Bug fixes, documentation improvements, and minor features are handled through standard GitHub Pull Requests. Maintainers have the authority to merge these changes once tests pass and reviews are approved.
+### Day-to-Day Changes
+Bug fixes, documentation corrections, unit tests, and minor backward-compatible features proceed via standard pull requests on `main`.
 
-### Significant Changes (The RFC Process)
-For any change that affects:
-- The public API of the Python Bridge
-- The hardware interface or pinout of the MCU
-- Significant architectural shifts in the firmware
-- Adding new core communication protocols
+### Significant Changes
+For changes affecting the serial protocol, default hardware pinout, public Python APIs (`MimicBridge` / `SensorBase`), or adding a new MCU target, please open a [GitHub Discussion](https://github.com/aegion-dynamic/mimic-docs/discussions) (proposal / mini-RFC) before writing large amounts of code. Once consensus is reached and recorded in the discussion or a linked issue, implementation can proceed.
 
-An **RFC (Request for Comments)** is required.
-
-1.  **Draft:** A contributor copies `rfcs/0000-template.md`, fills it out, and opens a Pull Request against the `rfcs/` directory.
-2.  **Discuss:** The community discusses the proposal in the PR comments.
-3.  **Decide:** Maintainers will merge the RFC once consensus is reached. Merging an RFC signifies agreement on the *design*, not necessarily the *code*. Implementation can proceed.
-
-*Aegion Dynamic retains ultimate decision-making authority over the project's direction to ensure alignment with the overarching simulation ecosystem strategy, but exercises this through public RFCs.*
+Aegion Dynamic retains final stewardship authority to keep the four repositories aligned and maintainable.
 
 ## Code of Conduct Enforcement
-Enforcement of the Code of Conduct is handled by the maintainers. See `CODE_OF_CONDUCT.md` for details.
+Enforcement is handled by the maintainers per [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
