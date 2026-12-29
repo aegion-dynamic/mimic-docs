@@ -1,39 +1,46 @@
 # Firmware Overview
 
-The MimicFirmware is the core embedded component of the Mimic system. It runs on an STM32F411CEU6 (BlackPill) microcontroller and is responsible for interpreting host commands, driving peripheral emulation, and maintaining real-time communication with the Python bridge.
+`Mimic-Firmware` is a bare-metal STM32 HAL application built with `arm-none-eabi-gcc` and GNU `make` for the **STM32F411CEU6** (100 MHz system clock from HSI + PLL).
 
-## Architecture
+## Source Layout (`Mimic-Firmware/STM32/Core/`)
 
-The firmware is structured as a bare-metal application with the following core modules:
+| File | Responsibility |
+| :--- | :--- |
+| `Src/main.c` | `HAL_Init`, 100 MHz HSI PLL clock config, `MX_GPIO_Init`, `MX_USART2_UART_Init`, super-loop |
+| `Src/usart.c` | `USART2` host init and MSP GPIO/clock setup for `USART1`, `USART2`, `USART6` |
+| `Src/stm32f4xx_hal_msp.c` | Global MSP setup (`NVIC_PRIORITYGROUP_4`) |
+| `Src/stm32f4xx_it.c` | IRQ handlers for `USART1/2/6`, `I2C1-3` EV/ER, `EXTI4`, `SPI1` |
+| `Src/mimic_core.c` | Host RX ring buffer (`512` B), quote-aware parser, command dispatch table |
+| `Src/mimic_gpio.c` | `PIN_*` commands (ports `A`, `B`, `C`, `H`) |
+| `Src/mimic_uart.c` | `UART_*` commands (`USART1`, `USART6`, RS485 DE control) |
+| `Src/mimic_i2c.c` | `I2C_*` commands, `I2C1-3` slave callbacks, generic `REG_SET`/`REG_DATA`/`REG_GET` |
+| `Src/mimic_spi.c` | `SPI_*` commands (`SPI1-3` master), `SPI1` interrupt-driven register-map slave |
+| `Src/mimic_sys.c` | `HELP`, `VERSION`, `STATUS`, `RESET` |
+| `Src/mimic_utils.c` | Port/pin parser (`Mimic_ParsePin`), hex parser (`Mimic_ParseHexData`), `Mimic_EnableGPIOClock` |
 
-- **Command Parser** — Receives and tokenizes incoming serial packets from the USB CDC interface or the secondary UART2 (TTL) bridge.
-- **GPIO Controller** — Manages pin state changes for digital output, input reading, and interrupt-driven monitoring.
-- **I2C Slave Engine** — Emulates I2C slave devices by shadowing register maps and responding to master transactions.
-- **SPI Slave Engine** — Handles SPI communication for sensors like the BMP280.
-- **UART Bridge** — Provides NMEA sentence streaming for GPS emulation.
+## Execution & Interrupt Model
 
-## Execution Model
+- **Main loop:** Non-blocking poll of the `512`-byte `USART2` RX circular buffer; dispatches each `\r`/`\n`-terminated command and prints `> ` when done; calls `Mimic_SPI_Sync()` when `SPI1` slave mode is active.
+- **NVIC Priority Grouping:** `NVIC_PRIORITYGROUP_4` (4 preemption bits, 0 subpriority bits):
+  - `USART2_IRQn`: priority `1` (host RX capture; clears ORE/NE/FE errors and re-arms RX IT)
+  - `I2C1-3_EV_IRQn` / `I2C1-3_ER_IRQn`: priority `2`
+  - `SPI1_IRQn` / `EXTI4_IRQn`: priority `3`
+  - `SysTick`: HAL default (`0`)
 
-The firmware operates on a single-threaded super-loop model with interrupt-driven peripherals:
+## Memory Footprint (current `build/Mimic.elf`)
 
-1. The main loop polls the USB CDC receive buffer for incoming commands.
-2. Commands are parsed and dispatched to the appropriate peripheral handler.
-3. Hardware timers and DMA channels handle time-critical operations independently of the main loop.
+The STM32F411CEU6 has **512 KB Flash** and **128 KB SRAM**. Compiled with `-Og`:
 
-## Memory Layout
+| Section | Size |
+| :--- | :--- |
+| `text` (Flash code + rodata) | `~44.2 KB` |
+| `data` (initialized RAM) | `92 B` |
+| `bss` (zero-init RAM, incl. 6 × 256 B register maps + 512 B RX buffer) | `~5.0 KB` |
 
-The STM32F411 provides 512KB of Flash and 128KB of SRAM. The firmware memory is partitioned as:
+## Build Targets (`STM32/Makefile`)
 
-- **Flash (0x08000000)** — Application code and constant data.
-- **SRAM (0x20000000)** — Stack, heap, and peripheral register shadows.
+- `make` — compiles `build/Mimic.elf`, `build/Mimic.hex`, and `build/Mimic.bin`
+- `make clean` — removes `build/`
+- `make flash` — builds and programs `build/Mimic.elf` via OpenOCD + ST-Link
 
-## Build Targets
-
-The firmware supports multiple build configurations:
-
-- `make` — Default release build with optimizations.
-- `make debug` — Debug build with symbols and no optimization.
-- `make flash` — Build and flash in one step (requires ST-Link).
-
----
-*© [Aegion Dynamic](https://aegiondynamic.com)*
+> **Note:** `STM32/Mimic.ioc` is a legacy CubeMX file kept for reference only. The active firmware build targets `STM32F411CEU6`.

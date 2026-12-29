@@ -1,5 +1,5 @@
 [book]
-authors = ["Mimic Project"]
+authors = ["Aegion Dynamic Solutions LLP"]
 language = "en"
 multilingual = false
 src = "src"
@@ -11,8 +11,7 @@ build-dir = "book"
 [output.html]
 theme = "theme"
 additional-css = ["theme/css/general.css"]
-additional-js = ["theme/mermaid-init.js"]
-git-repository-url = "https://github.com/aegion-dynamic/mimic-Docs"
+git-repository-url = "https://github.com/aegion-dynamic/mimic-docs"
 logo = "logo.svg"
 
 [output.html.search]

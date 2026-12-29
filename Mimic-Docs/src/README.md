@@ -1,29 +1,22 @@
 # Welcome to MIMIC
 
-Mimic is a framework designed to bridge the gap between software development and physical hardware by emulating sensor behavior. It allows a host computer to interact with a microcontroller that "mimics" the protocols and data streams of actual hardware peripherals.
+**MIMIC** is an open-source hardware bridge and sensor emulation toolkit built around the **STM32F411CEU6 (BlackPill)**. It lets a host computer control MCU pins and buses over serial and configure the BlackPill to act as a register-mapped I2C/SPI slave or UART NMEA source for testing another microcontroller (the device under test, or DUT).
 
-## Core Concept
-The primary purpose of Mimic is to provide a functional replacement for sensors during development or when hardware is unavailable. The system uses a dedicated microcontroller to act as a sensor proxy, supporting multiple communication protocols including **I2C, SPI, UART, RS485, and RS232**.
+## Project Structure
 
-### Hardware Platform
-Mimic Firmware is developed specifically for the **STM32F411CEU6 (Black Pill)** development board. It is designed to run exclusively on this platform to ensure consistent peripheral timing and protocol accuracy.
+MIMIC is split into four repositories:
 
-## System Architecture
-The framework is divided into three distinct layers:
+| Repository | Package / Output | Role |
+| :--- | :--- | :--- |
+| [Mimic-Firmware](https://github.com/aegion-dynamic/Mimic-Firmware) | `STM32/build/Mimic.{elf,hex,bin}` | C firmware running on STM32F411CEU6 (BlackPill) |
+| [Mimic-Bridge](https://github.com/aegion-dynamic/Mimic-Bridge) | `mimic-bridge` (CLI: `mimic`) | Synchronous Python serial bridge, interactive terminal, and plugin CLI |
+| [Mimic-Sensors](https://github.com/aegion-dynamic/Mimic-Sensors) | `mimic-sensors` | `SensorBase`, slave emulators (`mpu6050`, `bmp280`, `gps`), and `DAC8552` master driver |
+| [mimic-docs](https://github.com/aegion-dynamic/mimic-docs) | Static docs (`mdBook`) | Documentation, landing page, and contribution guidelines |
 
-### 1. Mimic Firmware
-Written in C, the firmware resides on the STM32 MCU. It is responsible for parsing commands received from the host computer and executing them on the hardware level. It manages the low-level peripheral configuration required to emulate different sensor interfaces.
+## Current Hardware Target
 
-### 2. Mimic Bridge & CLI
-The **Mimic Bridge** is a simulation ecosystem implemented in Python. It provides the interface for the computer to communicate with and program the Mimic MCU in real-time. 
+- **Supported MCU:** STM32F411CEU6 (48-pin BlackPill, 3.3V logic)
+- **Host link:** `USART2` (`PA2` TX / `PA3` RX) via a 3.3V USB-to-TTL adapter at `115200 8N1`
+- **Programmer:** ST-Link V2 over SWD (`PA13` SWDIO / `PA14` SWCLK)
 
-Accompanying the bridge is the **Mimic CLI**, which allows for direct hardware interaction. You can use the CLI to:
-- Manually control the MCU pinout.
-- Query the real-time status of GPIO pins.
-- Execute protocol commands directly from the terminal.
-
-### 3. Mimic Sensors
-**Mimic Sensors** contains the actual emulation logic for specific hardware. This is where the behavior of a sensor (such as an MPU6050 or BMP280) is defined. This layer is designed for community contribution, allowing users to write and add new sensor profiles to the ecosystem.
-
----
-*Select a topic from the sidebar to explore the documentation for each specific module.*
+> **Note:** Every feature documented in this book reflects the current code in `main`. Hardware specs and planned modes (logic analyzer, oscilloscope, USB CDC, CAN, DMA, PWM, async bridge) are tracked in [Specifications & Roadmap](./SPECS_AND_ROADMAP.md).

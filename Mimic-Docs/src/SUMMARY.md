@@ -1,46 +1,33 @@
 # Summary
 
 - [Introduction](./README.md)
-- [Wiring Guide](./WIRING.md)
-- [Getting Started & Requirements](./SETUP.md)
 - [System Architecture](./ARCH.md)
+- [Wiring & Pinout](./WIRING.md)
+- [Setup & Quick Start](./SETUP.md)
 
 ---
-# MIMIC Firmware
+# Mimic Firmware (STM32)
 
 - [Firmware Overview](./FW_OVERVIEW.md)
-    - [GPIO Mapping](./GPIO_MAPPING.md)
-    - [Interrupt Processing](./FW_INTERRUPTS.md)
-    - [Memory Management](./FW_MEMORY.md)
-    - [Build System](./BUILD_SYSTEM.md)
-    - [Peripheral Control](./PERIPHERALS.md)
-        - [I2C Timing & Registers](./I2C_TIMING.md)
-        - [SPI Logic & DMA](./SPI_LOGIC.md)
-        - [UART Data Flow](./UART_FLOW.md)
+- [Serial Command Reference](./COMMANDS.md)
+- [Peripherals & Shadow Maps](./PERIPHERALS.md)
 
 ---
-# MIMIC Bridge
+# Mimic Bridge & CLI (Python)
 
-- [Bridge Overview & CLI](./CLI_STRUCT.md)
-    - [Python Bridge: Serial](./BRIDGE_SERIAL.md)
-    - [Python Bridge: Async](./BRIDGE_ASYNC.md)
-    - [HIL Synchronization](./HIL_SYNC.md)
-    - [Real-Time Diagnostics](./DIAGNOSTICS.md)
+- [Bridge Library & CLI](./BRIDGE.md)
 
 ---
-# MIMIC Sensors & Contribution
+# Mimic Sensors (Python)
 
-- [Sensors Overview](./SENSORS_OVERVIEW.md)
-    - [Abstract Sensor Base](./SENSOR_BASE.md)
-    - [MPU6050 Motion Sensor](./MPU_MOTION.md)
-        - [MPU6050 Registers](./MPU_REGISTERS.md)
-    - [BMP280 Environment Sensor](./BMP_PRESSURE.md)
-        - [BMP280 Calibration](./BMP_CALIBRATION.md)
-    - [GPS Module](./GPS_NMEA.md)
-        - [GPS Trajectory](./GPS_TRAJECTORY.md)
+- [Sensors & SensorBase](./SENSORS_OVERVIEW.md)
+- [MPU6050 (I2C Emulator)](./MPU6050.md)
+- [BMP280 (SPI / I2C Emulator)](./BMP280.md)
+- [GPS (UART NMEA Emulator)](./GPS.md)
+- [DAC8552 (Master Driver)](./DAC8552.md)
 
 ---
 # Appendix
 
 - [Troubleshooting](./TROUBLESHOOTING.md)
-- [System Limitations](./LIMITATIONS.md)
+- [Specifications & Roadmap](./SPECS_AND_ROADMAP.md)

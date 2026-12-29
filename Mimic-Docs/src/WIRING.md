@@ -1,58 +1,47 @@
-# Wiring & Connectivity
+# Wiring & Pinout
 
-This chapter details the physical connections required to interface the STM32F411 (Black Pill) with your host machine and external hardware master devices.
+The current MIMIC firmware targets the **STM32F411CEU6 BlackPill** (48-pin package, **3.3V logic**). Always connect a common `GND` between the BlackPill, your USB-to-TTL adapter, and any external DUT.
 
-## 1. Hardware Overview
+![STM32F411 BlackPill top view](img/black_pill_real.jpg)
 
-The **STM32F411CEU6 Black Pill** is the core processing unit for Mimic. Below is a real-world view of the board's top side, showing the MCU, crystal, and breakout pins.
+## 1. Programming (ST-Link V2 via SWD)
 
-![STM32F411 Black Pill Top View](img/black_pill_real.jpg)
+![ST-Link V2 programmer](img/stlink_real.jpg)
 
-## 2. Programming Interface (ST-Link v2)
-
-The primary method for deploying Mimic Firmware is via an ST-Link v2 programmer. The real-world hardware typically comes in a small USB-stick form factor as shown below.
-
-![ST-Link V2 Mini Programmer](img/stlink_real.jpg)
-
-### Connection Table
-| ST-Link Pin | Black Pill Pin | Description |
+| ST-Link V2 | BlackPill | Notes |
 | :--- | :--- | :--- |
-| 3.3V | 3.3V | Target Power |
-| GND | GND | Common Ground |
-| SWDIO | DIO / PA13 | Data Line |
-| SWCLK | CLK / PA14 | Clock Line |
+| `3.3V` | `3V3` | Target power (do not feed 5V here) |
+| `GND` | `GND` | Common ground |
+| `SWDIO` | `DIO` (`PA13`) | SWD data |
+| `SWCLK` | `CLK` (`PA14`) | SWD clock |
 
-<img src="img/mimic_pinout.png" alt="Mimic UART2 Pinout" style="max-width: 500px; width: 100%; height: auto; display: block; margin: 20px 0; border-radius: 8px; border: 1px solid #3a3a5c;">
+<img src="img/mimic_pinout.png" alt="STM32F411 BlackPill connected to an ST-Link V2 programmer" style="max-width: 480px; width: 100%; height: auto; display: block; margin: 16px 0; border-radius: 6px;">
 
-## 3. Host Communication via TTL (UART2)
+## 2. Host Control Link (`USART2`, 115200 8N1)
 
-In cases where the USB-C port is not used for host communication, a **USB-to-TTL converter** (typically using the CP2102 chip) can be connected to **UART2** to provide full CLI control.
+MIMIC currently communicates with your PC over **`USART2`** using a **3.3V** USB-to-TTL adapter (such as a CP2102). Native USB CDC over the BlackPill USB-C port is **not** implemented yet.
 
-### Bridge Connection (TTL)
-| Converter Pin | Black Pill Pin | Description |
+![CP2102 USB-to-TTL serial adapter](img/usb_ttl_real.jpg)
+
+| USB-to-TTL Adapter | BlackPill | Notes |
 | :--- | :--- | :--- |
-| TX | PA3 (RX2) | Data from Host to MCU |
-| RX | PA2 (TX2) | Data from MCU to Host |
-| GND | GND | Common Ground |
+| `TXD` | `PA3` (`USART2_RX`) | Host to STM32 |
+| `RXD` | `PA2` (`USART2_TX`) | STM32 to Host |
+| `GND` | `GND` | Common ground |
 
-## 4. Peripheral Hardware Mapping
+## 3. Peripheral Pin Map (STM32F411CEU6 BlackPill)
 
-To emulate sensors correctly, ensure your Master device (e.g., Raspberry Pi or Arduino) is connected to the following hardware ports on the Black Pill:
+| Peripheral | Mode(s) | Pins | Notes |
+| :--- | :--- | :--- | :--- |
+| `USART2` | Host CLI (reserved) | `PA2` (TX), `PA3` (RX) | Fixed `115200 8N1` |
+| `USART1` | Peripheral UART / RS485 | `PA9` (TX), `PA10` (RX) | Default for GPS emulation |
+| `USART6` | Peripheral UART / RS485 | `PA11` (TX), `PA12` (RX) | Shared with USB D-/D+ (power-only USB if used) |
+| `I2C1` | Master / Slave | `PB6` (SCL), `PB7` (SDA) | Default for MPU6050 / BMP280 I2C |
+| `I2C2` | Master / Slave | `PB10` (SCL), `PB3` (SDA) | `PB3` uses AF9 on STM32F411 |
+| `I2C3` | Master / Slave | `PA8` (SCL), `PB4` (SDA) | `PB4` uses AF9 on STM32F411 |
+| `SPI1` | Master / Slave | `PA5` (SCK), `PA6` (MISO), `PA7` (MOSI), `PA4` (NSS) | Register-map slave supported on `SPI1` only |
+| `SPI2` | Master only | `PB13` (SCK), `PB14` (MISO), `PB15` (MOSI) | Pass `CS_PIN` or use `SPI_CS` |
+| `SPI3` | Master only | `PB3` (SCK), `PB4` (MISO), `PB5` (MOSI) | Shares `PB3`/`PB4` with `I2C2`/`I2C3` |
+| User LED | Output | `PC13` | Active LOW on BlackPill |
 
-### UART (GPS Emulation)
-- **TX (Master)** -> **RX (PA10)**
-- **RX (Master)** -> **TX (PA9)**
-- **GND** -> **GND**
-
-### I2C (MPU6050 Emulation)
-- **SCL**: PB6
-- **SDA**: PB7
-
-### SPI (BMP280 Emulation)
-- **SCK**: PA5
-- **MISO**: PA6
-- **MOSI**: PA7
-- **CS**: PA4
-
----
-*© [Aegion Dynamic](https://aegiondynamic.com)*
+> **Pull-ups:** I2C enables internal pull-ups on the STM32, which are weak (~40 kOhm). Add external `4.7 kOhm` pull-ups to `3.3V` on `SCL` and `SDA` for reliable 100–400 kHz communication.

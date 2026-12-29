@@ -1,45 +1,55 @@
-# Sensors Overview
+# Sensors & `SensorBase` (`mimic-sensors`)
 
-The MimicSensors package provides Python-based sensor emulation modules. Each module simulates the behavior and register map of a real-world sensor, allowing the Mimic hardware bridge to present itself as a genuine device on I2C, SPI, or UART buses.
+`Mimic-Sensors` contains Python sensor emulators (built on `SensorBase`) plus a master-mode hardware driver for the TI `DAC8552`.
 
-## Supported Sensors
+## Included Modules
 
-| Sensor | Protocol | Description |
-|--------|----------|-------------|
-| MPU6050 | I2C | 6-axis accelerometer and gyroscope |
-| BMP280 | SPI / I2C | Barometric pressure and temperature sensor |
-| GPS (NMEA) | UART | GPS receiver outputting standard NMEA sentences |
+| Module | Class | Type | Bus / Pins |
+| :--- | :--- | :--- | :--- |
+| `mpu6050.py` | `MPU6050Simulator` | Slave emulator | `I2C1–3` (default `I2C1`, `0x68`) |
+| `bmp280.py` | `BMP280Simulator` | Slave emulator | `SPI1` slave or `I2C1–3` (default `SPI1`) |
+| `gps.py` | `GPSSimulator` | UART stream | `USART1` (`PA9/PA10`) or `USART6` (`PA11/PA12`) |
+| `DAC8552IDGKR.py` | `DAC8552` | **Master driver** | GPIO bit-bang or `SPI` master (physical chip) |
 
-## Architecture
+## `SensorBase` API
 
-All sensor modules inherit from the `AbstractSensorBase` class, which provides:
+Defined in `mimic_sensors/base.py`:
 
-- **Register Map Management** — A dictionary-based register shadow with read/write hooks.
-- **Data Generation** — Configurable data patterns (static, sinusoidal, random, file-based).
-- **Update Loop** — A timer-driven update mechanism that refreshes sensor values at configurable rates.
+```python
+from abc import ABC, abstractmethod
+from mimic.bridge import MimicBridge
 
-## Quick Start
+class SensorBase(ABC):
+    name: str = ""
 
-```bash
-# Emulate an MPU6050 with default settings
-mimic simulate mpu6050
+    def __init__(self, bridge: MimicBridge, rate_hz: float = 10.0): ...
 
-# Emulate a BMP280 at a custom update rate
-mimic simulate bmp280 --rate 100
+    @abstractmethod
+    def setup(self) -> bool: ...
 
-# Stream GPS NMEA sentences
-mimic simulate gps --trajectory default
+    @abstractmethod
+    def step(self, t: float) -> None: ...
+
+    def start(self) -> None: ...  # Calls setup(), then loops step(t) at rate_hz
+    def stop(self) -> None: ...   # Stops the loop cleanly
 ```
 
-## Adding Custom Sensors
+## Plugin Discovery (`mimic.sensors`)
 
-To create a new sensor module, extend `AbstractSensorBase` and implement the required methods:
+`Mimic-Bridge`'s CLI discovers sensors dynamically through Python entry points declared in `Mimic-Sensors/pyproject.toml`:
 
-1. Define the register map
-2. Implement the data generation logic
-3. Register the sensor with the CLI plugin system
+```toml
+[project.entry-points."mimic.sensors"]
+mpu6050 = "mimic_sensors.mpu6050:MPU6050Simulator"
+bmp280 = "mimic_sensors.bmp280:BMP280Simulator"
+gps = "mimic_sensors.gps:GPSSimulator"
+```
 
-See the [Abstract Sensor Base](./SENSOR_BASE.md) chapter for the full API reference.
+Any third-party package can register additional `SensorBase` subclasses under the same `mimic.sensors` group without modifying `Mimic-Bridge`.
 
----
-*© [Aegion Dynamic](https://aegiondynamic.com)*
+## Testing
+
+```bash
+pip install -e "./Mimic-Sensors[dev]"
+pytest Mimic-Sensors
+```
